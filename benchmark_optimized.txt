@@ -1,0 +1,100 @@
+llama_context: n_ctx_per_seq (4096) < n_ctx_train (32768) -- the full capacity of the model will not be utilized
+llama_kv_cache_unified_iswa: using full-size SWA cache (ref: https://github.com/ggml-org/llama.cpp/pull/13194#issuecomment-2868343055)
+================================================================================
+GEMMA 3 1B INT4 GGUF - BENCHMARK REPORT
+================================================================================
+
+SYSTEM INFORMATION
+--------------------------------------------------------------------------------
+CPU Cores: 8
+RAM Total: 19.54 GB
+RAM Available: 14.96 GB
+
+LOADING MODEL...
+--------------------------------------------------------------------------------
+Loading model from models/gemma/gemma-3-1b-it-Q4_K_M.gguf...
+Using 6 CPU threads (optimized for AMD EPYC 8-core)
+Model loaded successfully!
+Load Time: 1.38 seconds
+Model Memory: 988.42 MB
+
+WARMUP...
+--------------------------------------------------------------------------------
+Warmup complete
+
+RUNNING BENCHMARKS...
+--------------------------------------------------------------------------------
+
+[1/6] Testing: Math (Simple)
+  Time: 3.71s | Tokens/s: 13.5
+
+[2/6] Testing: Factual
+  Time: 1.91s | Tokens/s: 26.2
+
+[3/6] Testing: Explanation
+  Time: 25.09s | Tokens/s: 6.0
+
+[4/6] Testing: Creative
+  Time: 30.10s | Tokens/s: 6.6
+
+[5/6] Testing: Code
+  Time: 22.79s | Tokens/s: 6.6
+
+[6/6] Testing: Long Form
+  Time: 45.61s | Tokens/s: 6.6
+
+================================================================================
+BENCHMARK RESULTS
+================================================================================
+
+Type            Time (s)     Tokens/s     Tokens    
+--------------------------------------------------------------------------------
+Math (Simple)   3.71         13.5         50        
+Factual         1.91         26.2         50        
+Explanation     25.09        6.0          150       
+Creative        30.10        6.6          200       
+Code            22.79        6.6          150       
+Long Form       45.61        6.6          300       
+--------------------------------------------------------------------------------
+AVERAGE         21.53        7.0          900
+
+================================================================================
+PERFORMANCE SUMMARY
+================================================================================
+
+Total Tests: 6
+Total Time: 129.20 seconds
+Average Response Time: 21.53 seconds
+Average Throughput: 7.0 tokens/second
+Model Load Time: 1.38 seconds
+Model Memory Usage: 988.42 MB
+
+================================================================================
+SAMPLE RESPONSES
+================================================================================
+
+Type: Math (Simple)
+Prompt: What is 2 + 2?
+Response: This is a classic math problem!  The answer is 4.
+Time: 3.71s
+
+Type: Factual
+Prompt: What is the capital of Indonesia?
+Response: The capital of Indonesia is Jakarta.
+Time: 1.91s
+
+Type: Explanation
+Prompt: Explain what is artificial intelligence in simple ...
+Response: Artificial intelligence, in simple terms, is about making computers think and act like humans. It’s ...
+Time: 25.09s
+
+================================================================================
+PERFORMANCE RATING
+================================================================================
+
+⏳ Performance: SLOW
+Throughput: 7.0 tokens/sec
+
+================================================================================
+BENCHMARK COMPLETE!
+================================================================================

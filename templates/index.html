@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gemma 3 1B - Web Interface</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .chat-container {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            min-height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            min-height: 300px;
+        }
+
+        .message {
+            margin-bottom: 15px;
+            padding: 15px;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+
+        .user-message {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+            text-align: right;
+        }
+
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+        }
+
+        textarea {
+            flex: 1;
+            padding: 15px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 50px;
+            max-height: 150px;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 15px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .settings {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .setting-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .setting-item label {
+            font-size: 12px;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .setting-item input {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            width: 100px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            padding: 10px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .clear-btn {
+            background: #dc3545;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+
+        .clear-btn:hover {
+            background: #c82333;
+        }
+
+        /* Typing indicator */
+        .typing-indicator {
+            display: none;
+            background: #e9ecef;
+            padding: 15px 20px;
+            border-radius: 10px;
+            max-width: 80px;
+            margin-bottom: 15px;
+        }
+
+        .typing-indicator.active {
+            display: block;
+        }
+
+        .typing-indicator span {
+            height: 10px;
+            width: 10px;
+            background: #667eea;
+            display: inline-block;
+            border-radius: 50%;
+            margin: 0 2px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-indicator span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+            0%, 80%, 100% {
+                transform: scale(0);
+            }
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        .bot-message {
+            background: #e9ecef;
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .status-bar {
+            text-align: center;
+            padding: 8px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            font-size: 13px;
+            color: #667eea;
+            font-weight: 600;
+            display: none;
+        }
+
+        .status-bar.active {
+            display: block;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .status-bar.active {
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Gemma 3 1B INT4</h1>
+            <p class="subtitle">Local CPU Inference dengan GGUF</p>
+        </div>
+
+        <div class="chat-container">
+            <div class="settings">
+                <div class="setting-item">
+                    <label>Max Tokens</label>
+                    <input type="number" id="maxTokens" value="256" min="50" max="1024">
+                </div>
+                <div class="setting-item">
+                    <label>Temperature</label>
+                    <input type="number" id="temperature" value="0.7" min="0.0" max="1.0" step="0.1">
+                </div>
+                <button class="clear-btn" onclick="clearChat()">Clear Chat</button>
+            </div>
+
+            <div class="status-bar" id="statusBar">Model sedang berpikir...</div>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message bot-message">
+                    Halo! Saya Gemma 3 1B. Tanyakan apa saja kepada saya.
+                </div>
+            </div>
+
+            <div class="typing-indicator" id="typingIndicator">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+
+            <div class="input-area">
+                <textarea
+                    id="promptInput"
+                    placeholder="Ketik pertanyaan Anda di sini..."
+                    onkeypress="handleKeyPress(event)"
+                ></textarea>
+                <button onclick="sendMessage()" id="sendBtn">Kirim</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const promptInput = document.getElementById('promptInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const statusBar = document.getElementById('statusBar');
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Function to clean markdown formatting
+        function cleanMarkdown(text) {
+            // Remove bold markers
+            text = text.replace(/\*\*([^*]+)\*\*/g, '$1');
+            text = text.replace(/__([^_]+)__/g, '$1');
+
+            // Remove italic markers
+            text = text.replace(/\*([^*]+)\*/g, '$1');
+            text = text.replace(/_([^_]+)_/g, '$1');
+
+            // Remove code markers
+            text = text.replace(/`([^`]+)`/g, '$1');
+
+            // Remove headers
+            text = text.replace(/^#{1,6}\s+/gm, '');
+
+            // Remove list markers
+            text = text.replace(/^\s*[-*+]\s+/gm, '• ');
+            text = text.replace(/^\s*\d+\.\s+/gm, (match) => match.replace(/\d+\./, (num) => num + ' '));
+
+            // Clean up extra whitespace
+            text = text.trim();
+
+            return text;
+        }
+
+        function addMessage(text, isUser) {
+            // Remove typing indicator if present
+            typingIndicator.classList.remove('active');
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user-message' : 'bot-message'}`;
+
+            // Clean markdown for bot messages
+            if (!isUser) {
+                text = cleanMarkdown(text);
+            }
+
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function clearChat() {
+            chatMessages.innerHTML = '<div class="message bot-message">Chat cleared. Mulai percakapan baru!</div>';
+        }
+
+        async function sendMessage() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            const maxTokens = parseInt(document.getElementById('maxTokens').value);
+            const temperature = parseFloat(document.getElementById('temperature').value);
+
+            // Add user message
+            addMessage(prompt, true);
+            promptInput.value = '';
+
+            // Disable input and show loading indicators
+            sendBtn.disabled = true;
+            promptInput.disabled = true;
+            typingIndicator.classList.add('active');
+            statusBar.classList.add('active');
+
+            try {
+                const response = await fetch('/generate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        prompt: prompt,
+                        max_tokens: maxTokens,
+                        temperature: temperature
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    addMessage(data.response, false);
+                } else {
+                    addMessage(`Error: ${data.error}`, false);
+                }
+            } catch (error) {
+                addMessage(`Error: ${error.message}`, false);
+            } finally {
+                // Re-enable input and hide loading
+                sendBtn.disabled = false;
+                promptInput.disabled = false;
+                typingIndicator.classList.remove('active');
+                statusBar.classList.remove('active');
+                promptInput.focus();
+            }
+        }
+
+        // Focus on input on load
+        window.onload = () => {
+            promptInput.focus();
+        };
+    </script>
+</body>
+</html>
